@@ -179,14 +179,14 @@ class PlacedModule:
         """
         out = []
         cols, rows = self.cells.columns, self.cells.rows
-        for c in range(cols):
-            for r in range(rows):
-                a, b = (c + 0.5) / cols, (r + 0.5) / rows
+        for col in range(cols):
+            for row in range(rows):
+                a, b = (col + 0.5) / cols, (row + 0.5) / rows
                 if self.landscape:
                     s, t = b * self.surface.width, a * self.surface.length
                 else:
                     s, t = a * self.surface.width, b * self.surface.length
-                out.append(Cell(c, r, self.cells.substring_of(c), self.surface.point(s, t)))
+                out.append(Cell(col, row, self.cells.substring_of(col), self.surface.point(s, t)))
         return out
 
 

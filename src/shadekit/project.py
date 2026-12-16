@@ -146,8 +146,8 @@ def from_dict(data: dict) -> Project:
     if len(site.clearness) != 12 or len(site.ambient_c) != 12:
         raise ValueError("clearness and ambient_c need 12 monthly values")
     scene = Scene()
-    for r in data.get("roof", []):
-        scene.roofs.append(Roof(r["name"], _rect(r)))
+    for roof_data in data.get("roof", []):
+        scene.roofs.append(Roof(roof_data["name"], _rect(roof_data)))
     for o in data.get("obstacle", []):
         kind = o.get("type", "box")
         args = {k: v for k, v in o.items() if k != "type"}
