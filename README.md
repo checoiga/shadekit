@@ -36,25 +36,49 @@ shadekit sun --lat 25.42 --lon -101 --utc -6 --date 2025-06-21
 pytest -q
 ```
 
-## Roadmap
+## The hard problem
 
-The hard part comes next:
+Real rooftops are partly shaded, and a PV string does not lose power in
+proportion to the shaded area. One shaded cell can force its bypass diode to
+conduct and drop a third of a module; a whole string's I-V curve then has
+several maxima, and the inverter's tracker may settle on the wrong one. Getting
+the yearly energy right means coupling three hard pieces, at scale:
 
-1. **Shading engine**: for every hour and every cell, does the ray toward the
-   sun hit an obstacle or another module row? Fast enough for 8,760 hours x
-   hundreds of modules x 132 cells (spatial indexing), plus diffuse shading
-   (sky view factor).
-2. **Electrical model**: single-diode I-V curve per cell group, bypass diodes
-   per substring, modules in series, strings in parallel per MPPT; curves with
-   several maxima under partial shade.
-3. **MPPT**: global maximum versus what a perturb-and-observe tracker finds;
-   inverter limits (voltage window, current, clipping, efficiency).
-4. **Studies**: losses split into shade, mismatch, temperature and clipping;
-   compare stringing options and module-level electronics.
+1. **Shading engine.** For every hour of the year and every cell of every
+   module, decide whether the ray toward the sun is blocked by an obstacle or
+   by another row of modules, plus how much of the sky each cell sees (diffuse
+   shading). Scale target: 8,760 hours x 100+ modules x 132 cells, which is over
+   100 million ray tests per year, in pure Python. That needs a spatial index
+   (grid or bounding-volume hierarchy) and reuse between neighbouring hours.
+2. **Electrical mismatch.** A single-diode model per cell group, bypass diodes
+   per substring, modules in series and strings in parallel on each MPPT input.
+   Solving the combined, non-linear I-V curve every hour without losing the
+   global maximum.
+3. **Tracker behaviour.** Find the global maximum, and also what a real
+   perturb-and-observe tracker would find, then apply the inverter's voltage
+   window, current limit, clipping and efficiency.
 
-Checks planned at each stage: no obstacles gives the baseline; a pole's shadow
-length against the closed form; one shaded cell drops about one third of a
-module's power through its bypass diode; energy balance across the chain.
+## How success is checked
+
+Each stage has a bar that a test can check:
+
+| Stage | Check |
+|---|---|
+| Sun and sky (done) | Declination at the solstices within 0.05 deg; noon elevation within 0.15 deg; equation of time within 0.3 min of its known extremes |
+| Shading engine | No obstacles gives exactly the unshaded baseline; a pole's shadow length and direction match the closed form within 1 cm; benchmarks at 10, 50 and 100+ modules for a full year |
+| Electrical model | One fully shaded cell drops a module by about one third through its bypass diode; the string curve shows the expected number of maxima; power balance across the chain |
+| Tracker and inverter | Global maximum never below the tracker result; clipping and voltage limits respected every hour |
+| Studies | Losses split into shade, mismatch, temperature and clipping that add up to the difference from the baseline |
+
+## Sessions
+
+1. Shading engine, brute force first, used as the reference.
+2. Spatial index and hour-to-hour reuse, matching the brute force exactly,
+   with timing benchmarks.
+3. Cell and substring I-V model with bypass diodes.
+4. Strings, MPPT inputs and global versus local maxima.
+5. Inverter limits and yearly loss breakdown.
+6. Layout studies: stringing options, row spacing, module-level electronics.
 
 ## License
 
