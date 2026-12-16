@@ -1,0 +1,72 @@
+# Invented house with a flat concrete roof, two rows of south-facing racks,
+# a water tank, a stair housing, a parapet and a neighbour's wall.
+# Location: Saltillo, Coahuila (city coordinates only); weather factors are typical guesses.
+
+[site]
+name = "example flat roof"
+latitude = 25.42
+longitude = -101.00
+utc_offset_h = -6
+albedo = 0.25
+
+[[roof]]
+name = "main"
+corner = [0.0, 0.0, 6.0]     # south-west corner, metres (x east, y north, z up)
+width = 12.0                 # along x (east)
+length = 10.0                # along y (north)
+tilt = 0
+azimuth = 180
+
+[[obstacle]]
+type = "cylinder"
+name = "water tank"
+center_x = 9.5
+center_y = 8.0
+base_z = 6.0
+radius = 0.6
+height = 1.6
+
+[[obstacle]]
+type = "box"
+name = "stair housing"
+center_x = 1.5
+center_y = 8.5
+base_z = 6.0
+size_x = 2.5
+size_y = 2.5
+height = 2.4
+
+[[obstacle]]
+type = "box"
+name = "south parapet"
+center_x = 6.0
+center_y = 0.1
+base_z = 6.0
+size_x = 12.0
+size_y = 0.2
+height = 0.9
+
+[[obstacle]]
+type = "box"
+name = "neighbour wall"
+center_x = 13.5
+center_y = 5.0
+base_z = 0.0
+size_x = 0.3
+size_y = 14.0
+height = 9.5
+
+[[array]]
+name = "racks"
+roof = "main"
+module = "CONNERA-645BFC"
+rows = 2
+columns = 6
+orientation = "portrait"
+gap_m = 0.02
+offset_u = 4.3
+offset_v = 1.5
+rack_tilt = 25
+rack_azimuth = 180
+row_pitch_m = 3.6
+inverter = "EXAMPLE-10K-2MPPT"

@@ -1,0 +1,35 @@
+# Invented pitched roof facing south-west with a chimney and a tree-like pole.
+
+[site]
+name = "example pitched roof"
+latitude = 25.42
+longitude = -101.00
+utc_offset_h = -6
+
+[[roof]]
+name = "south-west face"
+corner = [0.0, 0.0, 3.0]
+width = 9.0
+length = 5.0
+tilt = 20
+azimuth = 215
+
+[[obstacle]]
+type = "cylinder"
+name = "chimney"
+center_x = 1.0
+center_y = 3.5
+base_z = 4.0
+radius = 0.25
+height = 1.5
+
+[[array]]
+name = "flush"
+roof = "south-west face"
+module = "CONNERA-630BFC"
+rows = 1
+columns = 3
+orientation = "landscape"
+offset_u = 1.4
+offset_v = 0.8
+inverter = "EXAMPLE-5K-2MPPT"
